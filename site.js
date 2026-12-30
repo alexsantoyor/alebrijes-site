@@ -6,7 +6,10 @@
     for (const b of document.querySelectorAll('.tongue button')) b.hidden = b.dataset.to === lang
   }
   for (const b of document.querySelectorAll('.tongue button')) b.onclick = () => speak(b.dataset.to)
-  speak(/^es\b/i.test(navigator.language || '') ? 'es-MX' : 'en')
+  // Spanish for whoever is in Mexico, English everywhere else (the user, 2026-12-30). The clock's time zone tells the country; nothing is asked of any server.
+  const mexico = /^(Mexico\/.+|America\/(Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana|Ensenada|Santa_Isabel))$/
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+  speak(mexico.test(zone) || (!zone.includes('/') && /^es-MX$/i.test(navigator.language || '')) ? 'es-MX' : 'en')
 
   // Which store? iPads call themselves Macs but have a touch screen. Safari on iPhone and iPad draws Apple's own banner (meta tag), so no second one there.
   const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1
